@@ -1,98 +1,143 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { Alert, StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import {
+    AppButton,
+    AppCard,
+    AppInput,
+    AppText,
+    ScreenWrapper,
+    StatusBadge,
+} from '@/src/shared/components';
+import { colors, spacing } from '@/src/theme';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+export default function ComponentShowcaseScreen() {
+    const [qty, setQty] = useState('12.5');
+    const [search, setSearch] = useState('');
 
-export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    return (
+        <ScreenWrapper scrollable>
+            {/* Header */}
+            <View style={styles.header}>
+                <AppText variant="h1">Build-Mate UI Kit</AppText>
+                <AppText variant="caption" color="textSecondary">
+                    Phase 0 Mobile Verification
+                </AppText>
+            </View>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
-  );
+            {/* Typography & Badges Preview */}
+            <AppCard>
+                <View style={styles.rowBetween}>
+                    <AppText variant="skuBadge" color="textSecondary">
+                        SKU-CEM-050
+                    </AppText>
+                    <StatusBadge label="Low Stock (4 Bags)" variant="warning" />
+                </View>
+
+                <AppText variant="h3" style={styles.itemTitle}>
+                    50kg Portland Cement (Tokyo Super)
+                </AppText>
+
+                <View style={[styles.rowBetween, styles.priceRow]}>
+                    <View>
+                        <AppText variant="caption" color="textSecondary">
+                            Retail Price
+                        </AppText>
+                        <AppText variant="priceLarge" color="primary">
+                            Rs. 2,450.00
+                        </AppText>
+                    </View>
+                    <StatusBadge label="In Stock" variant="success" />
+                </View>
+            </AppCard>
+
+            {/* Inputs Preview */}
+            <AppCard>
+                <AppText variant="h3" style={styles.sectionTitle}>
+                    Inputs & Fractional Units
+                </AppText>
+                <AppInput
+                    label="Quick Item Search"
+                    placeholder="Scan barcode or type PVC pipe..."
+                    value={search}
+                    onChangeText={setSearch}
+                    rightAdornment={
+                        <Ionicons name="barcode-outline" size={22} color={colors.primary} />
+                    }
+                />
+                <AppInput
+                    label="Quantity (Supports Decimals)"
+                    keyboardType="decimal-pad"
+                    value={qty}
+                    onChangeText={setQty}
+                    rightAdornment={
+                        <AppText variant="bodyBold" color="textSecondary">
+                            kg
+                        </AppText>
+                    }
+                />
+                <AppInput
+                    label="Error State Check"
+                    value="0"
+                    error="Quantity must be greater than 0"
+                />
+            </AppCard>
+
+            {/* Buttons Preview */}
+            <AppCard>
+                <AppText variant="h3" style={styles.sectionTitle}>
+                    Touch Targets (50px Height)
+                </AppText>
+                <AppButton
+                    title="Complete Sale • Rs. 14,850"
+                    onPress={() => Alert.alert('Tapped Primary')}
+                    icon={<Ionicons name="checkmark-circle" size={20} color="#FFF" />}
+                    style={styles.btnGap}
+                />
+                <AppButton
+                    title="Add to Credit Ledger (Khata)"
+                    variant="secondary"
+                    onPress={() => Alert.alert('Tapped Secondary')}
+                    style={styles.btnGap}
+                />
+                <AppButton
+                    title="Print Receipt"
+                    variant="outline"
+                    onPress={() => Alert.alert('Tapped Outline')}
+                    style={styles.btnGap}
+                />
+                <AppButton
+                    title="Void Invoice"
+                    variant="danger"
+                    onPress={() => Alert.alert('Tapped Danger')}
+                />
+            </AppCard>
+        </ScreenWrapper>
+    );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
+    header: {
+        marginBottom: spacing.lg,
+    },
+    rowBetween: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+    },
+    itemTitle: {
+        marginTop: spacing.xs,
+    },
+    priceRow: {
+        marginTop: spacing.md,
+        paddingTop: spacing.sm,
+        borderTopWidth: 1,
+        borderTopColor: colors.border,
+    },
+    sectionTitle: {
+        marginBottom: spacing.md,
+    },
+    btnGap: {
+        marginBottom: spacing.sm,
+    },
 });

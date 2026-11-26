@@ -1,50 +1,99 @@
-# Welcome to your Expo app 👋
+# 🛠️ Build-Mate
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**Build-Mate** is an all-in-one mobile POS, inventory, and contractor credit management application built for local hardware stores. Designed for high-visibility counter usage, fractional measurement units, and rapid checkout.
 
-## Get started
+---
 
-1. Install dependencies
+## ✨ Key Features
 
-   ```bash
-   npm install
-   ```
+- **Hardware-First Inventory:** Track stock across fractional units (`kg`, `ft`, `m`, `liter`, `bag`, `pcs`), wholesale vs. retail pricing, and automated low-stock alerts.
+- **Fast Counter POS:** Barcode scanning, quick item search, instant cart calculation, and receipt generation.
+- **Contractor Credit Ledger (Khata):** Track ongoing contractor tabs, partial payments, and overdue balances.
+- **Store Analytics:** Daily sales summaries, profit margin tracking, and top-moving hardware items.
+- **Daylight-Ready UI Kit:** High-contrast palette, tabular-aligned pricing numbers, and 50px one-handed touch targets.
 
-2. Start the app
+---
 
-   ```bash
-   npx expo start
-   ```
+## 🧱 Tech Stack
 
-In the output, you'll find options to open the app in a
+- **Framework:** [Expo](https://expo.dev) (React Native + TypeScript)
+- **Routing:** [Expo Router](https://expo.dev) (File-based navigation)
+- **Typography:** Inter & JetBrains Mono (`@expo-google-fonts`)
+- **Icons:** `@expo/vector-icons` (Ionicons)
+- **Architecture:** Feature-Driven Architecture (`src/features/*`)
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+---
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## 📁 Project Structure
 
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```text
+build-mate/
+├── app/                        # Expo Router screens & layouts (thin route wrappers)
+│   ├── _layout.tsx             # Root layout & font loading
+│   └── index.tsx               # Entry / UI Kit Showcase
+├── src/
+│   ├── features/               # Self-contained business modules
+│   │   ├── auth/               # Store owner & staff login
+│   │   ├── inventory/          # Products, stock levels, fractional units
+│   │   ├── pos/                # Checkout cart, barcode scanner, receipts
+│   │   ├── credit-ledger/      # Contractor accounts & debt tracking
+│   │   └── analytics/          # Daily revenue & profit reports
+│   ├── shared/
+│   │   └── components/         # Reusable UI Kit primitives
+│   │       ├── AppButton.tsx
+│   │       ├── AppCard.tsx
+│   │       ├── AppInput.tsx
+│   │       ├── AppText.tsx
+│   │       ├── ScreenWrapper.tsx
+│   │       └── StatusBadge.tsx
+│   └── theme/                  # Centralized design tokens
+│       ├── colors.ts
+│       ├── typography.ts
+│       ├── spacing.ts
+│       └── index.ts
+└── assets/                     # App icons, splash screens, static images
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+---
 
-## Learn more
+## 🚀 Getting Started
 
-To learn more about developing your project with Expo, look at the following resources:
+### 1. Prerequisites
+- [Node.js](https://nodejs.org) (LTS version)
+- [Expo Go](https://expo.devgo) installed on your iOS or Android device
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+### 2. Installation
+```bash
+# Clone the repository
+git clone <your-repo-url>
+cd build-mate
 
-## Join the community
+# Install dependencies
+npm install
+```
 
-Join our community of developers creating universal apps.
+### 3. Run the App
+```bash
+npx expo start
+```
+Scan the QR code in your terminal using **Expo Go** (Android) or the **Camera app** (iOS).
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+---
+
+## 🎨 UI Kit & Design Rules
+
+All screens must follow the centralized theme tokens in `src/theme/`:
+- **No hardcoded hex codes or font sizes:** Always import from `@/src/theme`.
+- **Use UI Primitives:** Build all screens using `ScreenWrapper`, `AppText`, `AppCard`, `AppInput`, `AppButton`, and `StatusBadge`.
+- **Tabular Numbers:** Always use `priceLarge` or `priceMedium` text variants when displaying currency (`Rs.`) or stock quantities.
+
+---
+
+## 🗺️ Build Roadmap
+
+- [x] **Phase 0:** Foundation, Theme System & Core UI Kit
+- [ ] **Phase 1:** Inventory Management (CRUD, Fractional Units, Low-Stock Alerts)
+- [ ] **Phase 2:** Point of Sale (POS) & Fast Checkout
+- [ ] **Phase 3:** Contractor Credit Ledger (Khata)
+- [ ] **Phase 4:** Business Analytics & Daily Reports
+- [ ] **Phase 5:** Receipt Printing & Cloud Backup

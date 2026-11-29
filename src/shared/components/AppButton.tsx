@@ -6,7 +6,7 @@ import {
     View,
     ViewStyle,
 } from 'react-native';
-import { colors, layout, radius, spacing } from '@/src/theme';
+import { colors, layout, radius, spacing } from '@/theme';
 import { AppText } from './AppText';
 
 type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger';

@@ -1,269 +1,580 @@
-# Build-Mate — Solo Build Architecture & Execution Blueprint
+# BuildMate Lite — v1 Product & Engineering Plan
 
-> **Purpose of this Document:** This file acts as the single source of truth for building **Build-Mate** (an all-in-one shop management mobile app for local hardware stores) using **Expo (React Native)** and AI coding assistants (Cursor, Claude, Windsurf, GitHub Copilot). Feed this document directly to your AI tools so every feature follows the exact same architecture, naming conventions, and vertical-slice workflow.
+BuildMate Lite is a staff-facing mobile app for one hardware store.
 
----
+It helps counter staff create contractor quotations, check product stock, and manage material deliveries. The first version is offline-first: staff can work without internet, and created data syncs to Supabase when connectivity returns.
 
-## 1. Recommended Architecture: Feature-Driven Architecture (Vertical Slices)
+This is not a customer e-commerce app.
 
-For a solo developer shipping fast with AI, **Feature-Driven Architecture** (paired with Expo Router) is the optimal choice:
+## Product promise
 
-1. **AI Context Isolation:** When building or debugging a feature (e.g., `inventory` or `pos-billing`), your AI assistant only needs to read files inside `src/features/<feature-name>/` instead of hunting across global `components/`, `hooks/`, `services/`, and `types/` folders.
-2. **Zero Spaghetti Code:** Deleting, refactoring, or upgrading a module (like adding supplier credit tracking later) won't accidentally break unrelated screens.
-3. **Vertical Slice Execution:** You build **Frontend UI $
-   ightarrow$ Backend/Database $
-   ightarrow$ End-to-End Test** one complete feature at a time before touching the next feature.
+> BuildMate Lite helps a hardware store create accurate quotations, check stock, and manage contractor deliveries from the counter or job site.
 
----
+## v1 users
 
-## 2. Recommended Tech Stack (Fastest Solo-Dev Setup)
+### Store owner
 
-* **Framework:** Expo SDK (Latest) + Expo Router (file-based navigation) + TypeScript
-* **Styling:** NativeWind (Tailwind CSS for React Native) or your custom theme tokens (`src/theme/`)
-* **Local-First / Offline Database (Crucial for Hardware Stores):**
-    * **Option A (Cloud + Offline Sync — Recommended):** **Supabase** (PostgreSQL + Auth + Storage) + **TanStack Query** (caching & optimistic updates) + **MMKV** (fast local storage).
-    * **Option B (100% Offline-First):** **Expo SQLite** + **Drizzle ORM** (ideal if shops have unstable internet, with optional cloud backup later).
-* **State Management:** Zustand (lightweight global state for active cart/POS session) + TanStack Query (server/DB state).
-* **Validation:** Zod (form validation & API schema safety).
-* **Testing:** Jest + React Native Testing Library (unit/logic) + Maestro (fast visual E2E flows on simulator/device).
+- Views daily sales, quotations, deliveries, and stock alerts.
+- Approves quotations or discounts.
+- Monitors customer credit.
+- Reviews low-stock items.
 
----
+### Counter staff
 
-## 3. Folder Structure (`build-mate`)
+- Searches products.
+- Checks available stock.
+- Creates quotations.
+- Shares quotation details.
+- Creates deliveries from approved quotations.
+
+### Delivery driver
+
+- Views assigned deliveries.
+- Updates delivery status.
+- Captures proof of delivery.
+
+## v1 scope
+
+BuildMate Lite v1 includes:
+
+- Supabase email/password authentication.
+- Local product catalogue.
+- Offline product search.
+- Quotation creation.
+- Quotation item management.
+- Quotation totals.
+- Offline quotation saving.
+- Outbox-based sync to Supabase.
+- Quotation status tracking.
+- Basic stock visibility.
+- Delivery creation from approved quotations.
+- Delivery status updates.
+- Proof-of-delivery capture.
+- Basic owner dashboard.
+- Basic notifications.
+
+## v1 exclusions
+
+Do not build these in v1:
+
+- Multi-store / multi-organization support.
+- Customer-facing e-commerce.
+- Online payments.
+- Accounting or payroll.
+- Barcode hardware integration.
+- AI document extraction.
+- AI chat.
+- Supplier marketplace.
+- Purchase orders.
+- Advanced reporting.
+- Push notifications.
+- WhatsApp integration.
+- PDF generation.
+- Route optimization.
+- Offline conflict resolution beyond simple server-wins rules.
+
+These can be added after the core workflow is proven.
+
+## Core workflow
+
+1. Staff signs in.
+2. Staff searches for a product.
+3. Staff checks stock and price.
+4. Staff adds products to a quotation.
+5. Staff sets quantity, discount, delivery charge, and tax.
+6. Staff saves the quotation locally.
+7. If offline, the quotation remains pending sync.
+8. When online, the app syncs the quotation to Supabase.
+9. Staff marks the quotation as sent or approved.
+10. Staff converts an approved quotation into a delivery.
+11. Driver updates delivery status and captures proof of delivery.
+12. Store sees the completed delivery.
+
+## Architecture
+
+BuildMate Lite uses an offline-first architecture.
 
 ```text
-build-mate/
-├── app/                          # Expo Router (Thin routing layer ONLY — no business logic)
-│   ├── _layout.tsx               # Root providers (QueryClient, Theme, Auth guard)
-│   ├── (auth)/                   # Unauthenticated routes
-│   │   ├── login.tsx
-│   │   └── setup-shop.tsx
-│   └── (tabs)/                   # Main authenticated bottom-tab navigation
-│       ├── _layout.tsx           # Tab bar configuration (POS, Inventory, Ledger, Reports)
-│       ├── index.tsx             # Dashboard / Quick Overview
-│       ├── pos.tsx               # Point of Sale & Quick Billing
-│       ├── inventory.tsx         # Stock & Hardware Items
-│       ├── credit-book.tsx       # Customer Credit (Udhar/Khata) & Suppliers
-│       └── more.tsx              # Expenses, Staff, Settings
-│
-├── src/
-│   ├── theme/                    # Your predefined UI tokens & brand colors
-│   │   ├── colors.ts             # Primary, secondary, status (low-stock, paid, due)
-│   │   ├── typography.ts         # Font sizes, weights, spacing
-│   │   └── index.ts
-│   │
-│   ├── shared/                   # Reusable across 2+ features
-│   │   ├── components/           # Button, Input, Card, Badge, EmptyState, Modal
-│   │   ├── hooks/                # useDebounce, useNetworkStatus, usePrinter
-│   │   ├── utils/                # formatCurrency (LKR/USD), formatDate, generateInvoiceNo
-│   │   └── lib/                  # supabase.ts / db.ts, mmkv.ts, queryClient.ts
-│   │
-│   └── features/                 # FEATURE-DRIVEN MODULES (Core of the app)
-│       ├── auth/
-│       │   ├── components/       # PinPad, ShopProfileForm
-│       │   ├── hooks/            # useAuth, useShopProfile
-│       │   ├── services/         # authService.ts
-│       │   └── types.ts
-│       │
-│       ├── inventory/            # Hardware items (cement, pipes, nails, paint, units)
-│       │   ├── components/       # ProductCard, StockBadge, UnitSelector, BarcodeScanner
-│       │   ├── hooks/            # useProducts, useLowStockAlert, useProductMutations
-│       │   ├── services/         # inventoryService.ts
-│       │   ├── schemas.ts        # Zod validation (buyingPrice, sellingPrice, unitType)
-│       │   └── types.ts
-│       │
-│       ├── pos/                  # Fast Counter Billing & Receipt Generation
-│       │   ├── components/       # CartItemRow, QuickItemGrid, CheckoutModal, ReceiptPreview
-│       │   ├── store/            # useCartStore.ts (Zustand active bill state)
-│       │   ├── hooks/            # useCreateSale
-│       │   ├── services/         # posService.ts (deducts stock + records sale atomically)
-│       │   └── types.ts
-│       │
-│       ├── credit-ledger/        # Contractor / Regular Customer Credit & Supplier Bills
-│       │   ├── components/       # CustomerBalanceCard, PaymentEntryModal, LedgerTimeline
-│       │   ├── hooks/            # useCustomers, useLedgerTransactions
-│       │   ├── services/         # ledgerService.ts
-│       │   └── types.ts
-│       │
-│       └── analytics/            # Daily Cash Drawer, Profit Margin, Top Moving Items
-│           ├── components/       # DailySummaryCard, LowStockList, ProfitChart
-│           ├── hooks/            # useDailyReport
-│           ├── services/         # analyticsService.ts
-│           └── types.ts
-│
-├── tests/                        # Automated tests
-│   ├── unit/                     # Price/tax/stock math & store tests
-│   └── e2e/                      # Maestro YAML flows
-│
-├── doc.md                        # This architecture & execution guide
-├── app.json
-├── package.json
-└── tsconfig.json
+Expo React Native app
+        |
+        v
+UI screens
+        |
+        v
+Feature hooks and repositories
+        |
+        v
+Expo SQLite local database
+        |
+        v
+Sync outbox queue
+        |
+        | internet available
+        v
+Supabase PostgreSQL
 ```
 
-### Golden Rules for AI Prompts
-1. **Route files (`app/`) must stay under 30 lines:** They only import and render the main screen component from `src/features/<feature>/`.
-2. **Never import across features directly:** `pos` should not reach into `inventory/components`. If something is needed by both, move it to `src/shared/`.
-3. **Always apply `src/theme/colors.ts`:** Never hardcode hex codes inside feature components.
+### Data ownership
 
----
+| Data | Offline source | Cloud source |
+|---|---|---|
+| Products | SQLite | Supabase PostgreSQL |
+| Customers | SQLite | Supabase PostgreSQL |
+| Quotations | SQLite | Supabase PostgreSQL |
+| Quotation items | SQLite | Supabase PostgreSQL |
+| Sync events | SQLite | Supabase PostgreSQL |
+| Auth session | Supabase SDK storage | Supabase Auth |
 
-## 4. Database Schema Blueprint (Hardware Store Domain)
+While offline, SQLite is the source of truth for local work.
 
-Hardware stores have unique needs compared to regular retail (e.g., selling items by **piece, kg, meter, foot, bag, or liter**, wholesale vs. retail pricing, and contractor credit accounts).
+After a record is successfully synced, Supabase becomes the shared source of truth.
 
-```sql
--- 1. Shops (Multi-tenant ready)
-shops (id, name, address, phone, currency, created_at)
+### Sync rule
 
--- 2. Products / Hardware Stock
-products (
-  id, shop_id, name, sku, barcode, category,
-  unit_type,          -- 'pcs' | 'kg' | 'ft' | 'm' | 'bag' | 'liter' | 'box'
-  cost_price,         -- Buying price (hidden from cashier if needed)
-  selling_price,      -- Standard retail price
-  wholesale_price,    -- Optional contractor/bulk price
-  stock_qty,          -- Numeric/Decimal (supports 2.5 kg or 15.5 ft)
-  low_stock_threshold,
-  updated_at
-)
+A record must never be deleted or marked synced before Supabase confirms it.
 
--- 3. Customers / Contractors (For Credit/Account Sales)
-customers (
-  id, shop_id, name, phone, company_name,
-  credit_limit, current_balance, created_at
-)
+Every locally created business record has:
 
--- 4. Sales / Invoices
-sales (
-  id, shop_id, invoice_number, customer_id (nullable),
-  subtotal, discount, total_amount,
-  payment_method,     -- 'cash' | 'card' | 'transfer' | 'credit' | 'split'
-  amount_paid, balance_due, created_at
-)
+- `id`: local SQLite primary key.
+- `client_id`: client-generated UUID used for idempotent cloud sync.
 
--- 5. Sale Line Items
-sale_items (
-  id, sale_id, product_id, product_name,
-  qty, unit_price, cost_price_at_sale, line_total
-)
+If a sync request retries, Supabase uses `client_id` to prevent duplicate records.
 
--- 6. Credit Ledger & Shop Expenses
-ledger_entries (
-  id, shop_id, customer_id (nullable),
-  type,               -- 'credit_sale' | 'payment_received' | 'shop_expense'
-  amount, note, created_at
-)
+## Database entities
+
+### profiles
+
+Links a Supabase Auth user to app-specific data.
+
+| Field | Type | Notes |
+|---|---|---|
+| id | uuid | Primary key |
+| auth_user_id | uuid | Supabase Auth user ID |
+| full_name | text | User display name |
+| role | text | `owner` or `staff` |
+| created_at | timestamptz | Creation time |
+| updated_at | timestamptz | Last update time |
+
+### products
+
+| Field | Type | Notes |
+|---|---|---|
+| id | uuid | Primary key |
+| client_id | uuid | Idempotency key |
+| name | text | Product name |
+| sku | text | Stock keeping unit |
+| barcode | text | Optional barcode |
+| category | text | Product category |
+| unit | text | Piece, bag, metre, kg, litre, box |
+| selling_price | numeric | Current selling price |
+| cost_price | numeric | Optional cost price |
+| stock_quantity | integer | Available quantity |
+| reserved_quantity | integer | Quantity reserved for quotations |
+| reorder_level | integer | Low-stock threshold |
+| image_url | text | Optional product image |
+| is_active | boolean | Whether product is active |
+| created_at | timestamptz | Creation time |
+| updated_at | timestamptz | Last update time |
+
+### customers
+
+| Field | Type | Notes |
+|---|---|---|
+| id | uuid | Primary key |
+| client_id | uuid | Idempotency key |
+| name | text | Customer name |
+| phone | text | Optional phone |
+| address | text | Optional address |
+| customer_type | text | `walk_in`, `contractor`, or `regular` |
+| credit_limit | numeric | Optional credit limit |
+| outstanding_balance | numeric | Current outstanding balance |
+| created_at | timestamptz | Creation time |
+| updated_at | timestamptz | Last update time |
+
+### quotations
+
+| Field | Type | Notes |
+|---|---|---|
+| id | uuid | Primary key |
+| client_id | uuid | Idempotency key |
+| created_by_id | uuid | Profile ID |
+| customer_id | uuid | Optional customer ID |
+| quotation_number | text | Human-readable quotation number |
+| status | text | `draft`, `sent`, `approved`, `expired`, `cancelled` |
+| sync_status | text | `local`, `pending_sync`, `syncing`, `synced`, `failed` |
+| subtotal | numeric | Sum before discount, delivery, and tax |
+| discount | numeric | Discount amount |
+| delivery_charge | numeric | Delivery charge |
+| tax_rate | numeric | Tax percentage |
+| tax_amount | numeric | Calculated tax |
+| total | numeric | Final total |
+| notes | text | Optional notes |
+| valid_until | date | Quotation expiry date |
+| created_at | timestamptz | Creation time |
+| updated_at | timestamptz | Last update time |
+| synced_at | timestamptz | Successful sync time |
+
+### quotation_items
+
+| Field | Type | Notes |
+|---|---|---|
+| id | uuid | Primary key |
+| client_id | uuid | Idempotency key |
+| quotation_id | uuid | Parent quotation |
+| product_id | uuid | Product reference |
+| product_name | text | Snapshot of product name |
+| product_sku | text | Snapshot of product SKU |
+| quantity | numeric | Ordered quantity |
+| unit | text | Snapshot of unit |
+| unit_price | numeric | Snapshot of unit price |
+| discount | numeric | Line discount |
+| line_total | numeric | Quantity × unit price − discount |
+| created_at | timestamptz | Creation time |
+
+Quotation items store product snapshots so old quotations remain accurate if product details change later.
+
+### deliveries
+
+| Field | Type | Notes |
+|---|---|---|
+| id | uuid | Primary key |
+| client_id | uuid | Idempotency key |
+| quotation_id | uuid | Source quotation |
+| driver_id | uuid | Assigned driver profile |
+| status | text | `scheduled`, `loaded`, `in_progress`, `delivered`, `completed`, `returned`, `cancelled` |
+| sync_status | text | Same sync states as quotations |
+| scheduled_date | date | Planned delivery date |
+| address | text | Delivery address |
+| notes | text | Delivery instructions |
+| proof_image_url | text | Uploaded proof image |
+| signature_data | text | Optional signature data |
+| delivered_at | timestamptz | Delivery completion time |
+| created_at | timestamptz | Creation time |
+| updated_at | timestamptz | Last update time |
+
+### delivery_items
+
+| Field | Type | Notes |
+|---|---|---|
+| id | uuid | Primary key |
+| client_id | uuid | Idempotency key |
+| delivery_id | uuid | Parent delivery |
+| quotation_item_id | uuid | Source quotation item |
+| product_id | uuid | Product reference |
+| product_name | text | Snapshot of product name |
+| quantity_requested | numeric | Quantity requested |
+| quantity_delivered | numeric | Quantity delivered |
+| quantity_returned | numeric | Quantity returned |
+| created_at | timestamptz | Creation time |
+
+### sync_outbox_events
+
+| Field | Type | Notes |
+|---|---|---|
+| id | uuid | Primary key |
+| client_id | uuid | Idempotency key |
+| entity_type | text | `quotation`, `delivery`, etc. |
+| entity_id | uuid | Local entity ID |
+| entity_client_id | uuid | Entity client ID |
+| operation | text | `CREATE`, `UPDATE`, `DELETE` |
+| payload | jsonb/text | Data sent to Supabase |
+| status | text | `queued`, `sending`, `accepted`, `failed` |
+| attempts | integer | Retry count |
+| max_attempts | integer | Maximum retry count |
+| next_retry_at | timestamptz | Next retry time |
+| last_error | text | Last failure message |
+| created_at | timestamptz | Creation time |
+| processed_at | timestamptz | Completion time |
+
+## Status rules
+
+### Quotation status
+
+| Status | Meaning |
+|---|---|
+| draft | Created but not sent |
+| sent | Shared with customer |
+| approved | Customer approved the quotation |
+| expired | Quotation validity ended |
+| cancelled | Quotation was cancelled |
+
+### Sync status
+
+| Status | Meaning |
+|---|---|
+| local | Saved only on device |
+| pending_sync | Waiting for internet |
+| syncing | Upload in progress |
+| synced | Confirmed by Supabase |
+| failed | Upload failed; retry required |
+
+### Delivery status
+
+| Status | Meaning |
+|---|---|
+| scheduled | Delivery created |
+| loaded | Items loaded for delivery |
+| in_progress | Driver started delivery |
+| delivered | Items delivered |
+| completed | Delivery finalized |
+| returned | Items returned to store |
+| cancelled | Delivery cancelled |
+
+## Money rule
+
+For v1, use numeric values in Supabase and numbers in SQLite.
+
+Before production use, migrate money to integer minor units:
+
+```text
+LKR 2,350.00 = 235000 cents
 ```
 
----
+This avoids floating-point rounding problems.
 
-## 5. Vertical Slice Build Order (Frontend $
-ightarrow$ Backend $
-ightarrow$ Test)
+## Authentication
 
-Do **not** build all screens first and wire the backend later. Complete each slice end-to-end before moving to the next:
+Use Supabase Auth with email and password.
 
-### Phase 0: Foundation & UI Kit (Day 1)
-* **Build:** Initialize Expo + TypeScript, configure `src/theme/colors.ts`, and build core primitives in `src/shared/components/` (`AppButton`, `AppInput`, `AppCard`, `ScreenWrapper`, `StatusBadge`).
-* **Test:** Render a single `ComponentShowcase` screen on your phone via **Expo Go / Development Build** to verify all colors, typography, and touch targets look clean on mobile.
+Authentication requires internet because Supabase must verify credentials and issue a session.
 
----
+After sign-in:
 
-### Slice 1: Shop Auth & Onboarding (`features/auth`)
-* **Frontend:** Login screen + "Create Hardware Shop" setup screen (Shop Name, Currency, Phone).
-* **Backend:** Connect Auth + create row in `shops` table; persist active `shop_id` locally.
-* **Test Checkpoint:**
-    * [ ] Sign up with a new account and create a shop.
-    * [ ] Force-close the app and reopen $
-      ightarrow$ user stays logged in and `shop_id` loads automatically.
-    * [ ] Validation blocks empty shop names.
+- The app can open.
+- SQLite data remains available.
+- Quotations can be created offline.
+- Sync events queue until internet returns.
 
----
+### Roles
 
-### Slice 2: Inventory & Stock Management (`features/inventory`)
-* **Frontend:** Inventory list with search & category filters + "Add/Edit Hardware Item" modal (supporting fractional units like `kg`/`ft`, buying price, selling price, low-stock alert level).
-* **Backend:** CRUD queries in `inventoryService.ts` + TanStack Query hooks (`useProducts`, `useCreateProduct`, `useUpdateStock`).
-* **Test Checkpoint:**
-    * [ ] Add 5 realistic hardware items (e.g., *Portland Cement 50kg*, *PVC Pipe 1-inch (ft)*, *2-inch Steel Nails (kg)*, *Emulsion Paint 4L*).
-    * [ ] Edit stock quantity and verify low-stock badge turns red when `stock_qty <= low_stock_threshold`.
-    * [ ] Test search bar response time with instant filtering.
+v1 uses only:
 
----
+| Role | Access |
+|---|---|
+| owner | Full access to dashboard, products, customers, quotations, deliveries, and reports |
+| staff | Product search, quotation creation, delivery creation |
 
-### Slice 3: POS Counter Billing & Stock Deduction (`features/pos`)
-* **Frontend:** Split/tabbed POS screen: quick product search/tap to add to cart, adjust decimal quantities (e.g., `1.5 kg`), apply discount, choose payment method (`Cash` or `Credit`), and display a clean digital receipt.
-* **Backend:** Zustand `useCartStore` for active cart + atomic `createSale` backend transaction that **saves the invoice AND deducts `stock_qty` from `products` simultaneously**.
-* **Test Checkpoint:**
-    * [ ] Add 3 items to cart, change quantity, verify subtotal and total math.
-    * [ ] Complete a Cash sale $
-      ightarrow$ verify invoice is created AND inventory stock decreased by exact sold quantities.
-    * [ ] Attempt to sell more stock than available $
-      ightarrow$ verify warning/guardrail triggers.
-    * [ ] Run unit test on cart calculation logic (`jest`).
+## Screens
 
----
+### Authentication
 
-### Slice 4: Customer Credit Book / Contractor Ledger (`features/credit-ledger`)
-* **Frontend:** Customer/Contractor directory showing total owed (`current_balance`), individual customer ledger timeline, and a "Record Payment Received" modal.
-* **Backend:** Link `Credit` sales from Slice 3 to `customers.current_balance`; create `recordPayment` mutation that reduces balance and adds a ledger entry.
-* **Test Checkpoint:**
-    * [ ] Create a contractor profile (*"Kamal Constructions"*).
-    * [ ] Make a POS sale of `15,000` marked as **Credit** $
-      ightarrow$ verify Kamal's balance jumps to `15,000`.
-    * [ ] Record a partial payment of `10,000` $
-      ightarrow$ verify balance updates to `5,000` and timeline shows both entries chronologically.
+| Screen | Purpose |
+|---|---|
+| Auth Gate | Checks Supabase session and routes user |
+| Sign In | Email/password login |
+| Sign Up | Create a new account |
+| Forgot Password | Request password reset |
 
----
+### Staff workflow
 
-### Slice 5: Daily Dashboard, Expenses & Profit Summary (`features/analytics`)
-* **Frontend:** Home Dashboard (`app/(tabs)/index.tsx`) showing Today's Total Sales, Cash in Hand, Credit Given Today, Net Profit (`selling_price - cost_price`), Quick Expense entry, and Low-Stock Alerts list.
-* **Backend:** Aggregation queries filtering `sales` and `ledger_entries` by today's date range.
-* **Test Checkpoint:**
-    * [ ] Cross-check dashboard totals manually against the test sales and expenses created in Slices 3 & 4.
-    * [ ] Verify net profit calculates accurately using `cost_price_at_sale` (so future supplier price hikes don't corrupt past profit reports).
+| Screen | Purpose |
+|---|---|
+| Home | Quick actions and recent work |
+| Item Search | Search and select products |
+| Item Details | View product information |
+| New Quotation | Build a quotation |
+| Quotation List | View quotations |
+| Quotation Details | View quotation items and totals |
 
----
+### Delivery workflow
 
-## 6. How to Test Effectively as a Solo Developer
+| Screen | Purpose |
+|---|---|
+| Delivery List | View deliveries |
+| Delivery Details | View delivery information |
+| Proof of Delivery | Capture delivery proof |
 
-Use a 3-layer testing strategy that takes minimal time while catching real-world bugs:
+### Owner workflow
 
-1. **Layer 1: Unit Tests for Money & Stock Math (`tests/unit/`)**
-    * *What to test:* Cart totals, discounts, fractional unit pricing (`0.75 kg * price`), and stock deduction math. Never test UI styling with Jest.
-    * *Command:* `npx jest`
-2. **Layer 2: Manual Real-Device Smoke Checklist (After Every Slice)**
-    * Run on a physical Android/iOS phone using **Expo Dev Client** (not just web browser).
-    * Test **Airplane Mode / Poor Signal**: Turn off Wi-Fi mid-operation to ensure the app shows clear offline feedback and doesn't crash or duplicate bills.
-    * Test **Keyboard Avoidance**: Ensure inputs inside modals (like entering payment amounts) aren't covered by the mobile keyboard.
-3. **Layer 3: Automated E2E Flows with Maestro (`tests/e2e/`)**
-    * Write simple YAML scripts that simulate a cashier tapping buttons on your simulator before every release:
-    * Example (`tests/e2e/cash_sale.yaml`):
-      ```yaml
-      appId: com.yourname.buildmate
-      ---
-      - launchApp
-      - tapOn: "POS"
-      - tapOn: "Portland Cement"
-      - tapOn: "Checkout"
-      - tapOn: "Confirm Cash Sale"
-      - assertVisible: "Receipt Saved"
-      ```
+| Screen | Purpose |
+|---|---|
+| Dashboard | Business overview |
+| Stock Management | View and adjust stock |
+| Customer Profile | View customer history |
+| Reports | Basic business reports |
 
----
+## Build order
 
-## 7. What You Will Learn Through This Build
+Build one vertical slice at a time.
 
-By following this vertical-slice workflow, you will master practical production engineering skills:
-* **Domain Modeling:** Handling fractional inventory units, atomic transactions, and historical cost snapshots.
-* **Clean Architecture:** Keeping UI components decoupled from database queries using service layers and custom hooks.
-* **Optimistic UI & Caching:** Making mobile apps feel instantaneous using TanStack Query.
-* **AI-Assisted Engineering:** Writing scoped prompts (`"Implement Slice 2 inside src/features/inventory following doc.md"`) that produce clean, predictable code without hallucinations.
+### Slice 1: authentication
 
----
+Goal:
 
-## 8. Copy-Paste Prompt to Give Your AI Assistant
+> A user can sign in with Supabase, land on Home, remain signed in after restarting the app, and sign out.
 
-Whenever you start a new feature in Cursor/Claude/Copilot, paste this prompt:
+Build:
 
-> *"Read `doc.md`. We are building **[Slice Name, e.g., Slice 2: Inventory]**. Follow the exact folder structure under `src/features/[feature-name]/`, use our color tokens from `src/theme/colors.ts`, keep route files in `app/` thin, and build the Frontend UI, Service/Hooks layer, and TypeScript types cleanly. Do not touch other features."*
+- Supabase client.
+- Auth Gate.
+- Sign In screen.
+- Sign Up screen.
+- Forgot Password screen.
+- `useAuth` hook.
+- Protected Home route.
+- Sign out action.
+
+Test:
+
+- Sign up.
+- Confirm email if required.
+- Sign in.
+- Restart app.
+- User remains signed in.
+- Sign out.
+- User returns to Sign In.
+- Turn off internet and attempt sign-in.
+- Show a clear network error.
+
+### Slice 2: offline products
+
+Goal:
+
+> A signed-in user can search products from SQLite while offline.
+
+Build:
+
+- SQLite database.
+- Products table.
+- Product seed data.
+- Product repository.
+- `useProducts` hook.
+- Item Search screen.
+- Product Details screen.
+
+Test:
+
+- Turn off internet.
+- Search products.
+- Open product details.
+- Kill and reopen app.
+- Products remain available.
+
+### Slice 3: offline quotation
+
+Goal:
+
+> A user can create a quotation with products while offline and view it after restarting the app.
+
+Build:
+
+- Quotation tables.
+- Quotation repository.
+- Quotation calculation utility.
+- New Quotation screen.
+- Quotation List screen.
+- Quotation Details screen.
+
+Test:
+
+- Add products.
+- Change quantities.
+- Apply discount and delivery charge.
+- Save quotation.
+- Kill and reopen app.
+- Quotation and items remain available.
+
+### Slice 4: quotation sync
+
+Goal:
+
+> A quotation created offline syncs to Supabase once internet returns, without duplication.
+
+Build:
+
+- Sync outbox table.
+- Outbox repository.
+- Sync engine.
+- Supabase quotation insert.
+- Network listener.
+- Retry logic.
+- Sync status UI.
+
+Test:
+
+- Create quotation offline.
+- Confirm outbox event exists.
+- Turn internet on.
+- Confirm Supabase receives quotation.
+- Confirm local quotation becomes synced.
+- Retry after simulated failure.
+- Confirm no duplicate quotation.
+
+### Slice 5: delivery workflow
+
+Goal:
+
+> An approved quotation can become a delivery, and a driver can complete it with proof.
+
+Build:
+
+- Delivery tables.
+- Delivery repository.
+- Delivery List screen.
+- Delivery Details screen.
+- Proof of Delivery screen.
+- Delivery sync.
+
+Test:
+
+- Convert approved quotation to delivery.
+- Assign driver.
+- Update delivery status.
+- Capture proof.
+- Complete delivery.
+- Confirm sync.
+
+## Development rules
+
+- Build vertical slices, not isolated screens.
+- Each slice must be testable on a real phone.
+- SQLite is the offline source of truth.
+- Supabase is the shared cloud source of truth.
+- Screens do not directly query SQLite or Supabase.
+- Screens use feature hooks and repositories.
+- Use existing shared components wherever possible.
+- Keep all design values in `src/theme`.
+- Do not add a feature until the previous slice works offline and online.
+
+## Current design system
+
+The app uses the following color system:
+
+```ts
+export const colors = {
+  primary: "#EA580C",
+  primaryDark: "#C2410C",
+  primaryLight: "#FFEDD5",
+
+  secondary: "#1E293B",
+
+  background: "#F8FAFC",
+  surface: "#FFFFFF",
+  surfaceAlt: "#F1F5F9",
+
+  textPrimary: "#0F172A",
+  textSecondary: "#475569",
+  textMuted: "#94A3B8",
+  textInverse: "#FFFFFF",
+
+  success: "#16A34A",
+  successBg: "#DCFCE7",
+  warning: "#D97706",
+  warningBg: "#FEF3C7",
+  danger: "#DC2626",
+  dangerBg: "#FEE2E2",
+
+  border: "#E2E8F0",
+  borderFocus: "#EA580C",
+};
+```
+
+## Today’s target
+
+Build and test Slice 1:
+
+```text
+Supabase authentication → Auth Gate → Sign In → Home → Sign Out
+```
+
+Do not build products, quotations, deliveries, or sync today until authentication works.

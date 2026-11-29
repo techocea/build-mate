@@ -8,7 +8,7 @@ import {
     ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, layout } from '@/src/theme';
+import { colors, layout } from '@/theme';
 
 interface ScreenWrapperProps {
     children: React.ReactNode;

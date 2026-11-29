@@ -6,20 +6,20 @@ import {
     View,
     ViewStyle,
 } from 'react-native';
-import { colors, fontFamilies, layout, radius, spacing } from '@/src/theme';
+import { colors, fontFamilies, layout, radius, spacing } from '@/theme';
 import { AppText } from './AppText';
 
 interface AppInputProps extends TextInputProps {
     label?: string;
     error?: string;
-    rightAdornment?: React.ReactNode;
+    rightAction?: React.ReactNode;
     containerStyle?: ViewStyle;
 }
 
 export function AppInput({
                              label,
                              error,
-                             rightAdornment,
+                             rightAction,
                              containerStyle,
                              style,
                              ...props
@@ -59,8 +59,8 @@ export function AppInput({
                     style={[styles.input, style]}
                     {...props}
                 />
-                {rightAdornment && (
-                    <View style={styles.adornment}>{rightAdornment}</View>
+                {rightAction && (
+                    <View style={styles.adornment}>{rightAction}</View>
                 )}
             </View>
 

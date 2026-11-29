@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { colors, radius, spacing } from '@/src/theme';
+import { colors, radius, spacing } from '@/theme';
 import { AppText } from './AppText';
 
 type BadgeVariant = 'success' | 'warning' | 'danger' | 'neutral';

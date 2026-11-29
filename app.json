@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "build-mate",
-    "slug": "build-mate",
+    "name": "chanuka-hardware",
+    "slug": "chanuka-hardware",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "buildmate",
+    "scheme": "chanukahardware",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
@@ -42,7 +42,8 @@
       "expo-sqlite",
       "expo-secure-store",
       "expo-video",
-      "expo-font"
+      "expo-font",
+      "@clerk/expo"
     ],
     "experiments": {
       "typedRoutes": true,

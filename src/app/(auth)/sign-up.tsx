@@ -2,9 +2,8 @@ import {useAuth, useSignUp} from '@clerk/expo';
 import {useState} from 'react';
 import {KeyboardAvoidingView, Platform, Pressable, View} from "react-native";
 import {colors, spacing, typography} from "@/theme";
-import {AppButton, AppCard, AppInput, AppText} from "@/shared/components";
+import {AppButton, AppCard, AppInput, AppText,TitleHeader, FormError} from "@/shared/components";
 import {router} from "expo-router";
-import {AuthHeader, FormError} from "@/features/auth/components";
 
 
 export default function SignUpScreen() {
@@ -84,7 +83,7 @@ export default function SignUpScreen() {
             behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
             <View style={{flex: 1, justifyContent: "center", padding: spacing.lg}}>
-                <AuthHeader
+                <TitleHeader
                     title="Create account"
                     subtitle="Start managing your hardware-store operations."
                 />

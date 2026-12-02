@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/build-mate.iml" filepath="$PROJECT_DIR$/.idea/build-mate.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/chanuka-hardware.iml" filepath="$PROJECT_DIR$/.idea/chanuka-hardware.iml" />
     </modules>
   </component>
 </project>

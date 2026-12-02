@@ -1,9 +1,9 @@
 import { ActivityIndicator, View } from "react-native";
 
-import { AppText } from "@/shared/components";
+import { AppText } from "@/shared/components/index";
 import { colors, spacing, typography } from "@/theme";
 
-export function AuthLoading() {
+export function AppLoading() {
     return (
         <View
             style={{
@@ -17,7 +17,7 @@ export function AuthLoading() {
             <ActivityIndicator size="large" color={colors.primary} />
 
             <AppText style={[typography.body, { color: colors.textSecondary }]}>
-                Loading BuildMate Lite...
+                Loading...
             </AppText>
         </View>
     );

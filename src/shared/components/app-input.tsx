@@ -7,7 +7,7 @@ import {
     ViewStyle,
 } from 'react-native';
 import { colors, fontFamilies, layout, radius, spacing } from '@/theme';
-import { AppText } from './AppText';
+import { AppText } from './app-text';
 
 interface AppInputProps extends TextInputProps {
     label?: string;

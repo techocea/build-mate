@@ -40,12 +40,12 @@ build-mate/
 │   │   └── analytics/          # Daily revenue & profit reports
 │   ├── shared/
 │   │   └── components/         # Reusable UI Kit primitives
-│   │       ├── AppButton.tsx
-│   │       ├── AppCard.tsx
-│   │       ├── AppInput.tsx
-│   │       ├── AppText.tsx
-│   │       ├── ScreenWrapper.tsx
-│   │       └── StatusBadge.tsx
+│   │       ├── app-button.tsx
+│   │       ├── app-card.tsx
+│   │       ├── app-input.tsx
+│   │       ├── app-text.tsx
+│   │       ├── screen-wrapper.tsx
+│   │       └── stock-badge.tsx
 │   └── theme/                  # Centralized design tokens
 │       ├── colors.ts
 │       ├── typography.ts

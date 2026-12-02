@@ -1,12 +1,12 @@
 import {useAuth} from "@clerk/expo";
 import {Redirect, Stack} from "expo-router";
-import {AuthLoading} from "@/shared/components";
+import {AppLoading} from "@/shared/components";
 
 export default function AuthLayout(){
     const {isSignedIn, isLoaded} = useAuth();
 
     if (!isLoaded) {
-        return <AuthLoading />;
+        return <AppLoading />;
     }
 
     if (isSignedIn) {

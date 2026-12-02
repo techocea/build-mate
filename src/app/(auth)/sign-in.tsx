@@ -2,9 +2,8 @@ import {useAuth, useSignIn} from '@clerk/expo';
 import {useState} from 'react';
 import {KeyboardAvoidingView, Platform, Pressable, View} from "react-native";
 import {colors, spacing, typography} from "@/theme";
-import {AppButton, AppCard, AppInput, AppText} from "@/shared/components";
+import {AppButton, AppCard, AppInput, AppText, FormError,TitleHeader} from "@/shared/components";
 import {router} from "expo-router";
-import {AuthHeader, FormError} from "@/features/auth/components";
 
 export default function SignInScreen() {
     const {isLoaded} = useAuth()
@@ -66,7 +65,7 @@ export default function SignInScreen() {
             behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
             <View style={{flex: 1, justifyContent: "center", padding: spacing.lg}}>
-                <AuthHeader
+                <TitleHeader
                     title="Welcome back"
                     subtitle="Sign in to manage quotations, stock, and deliveries."
                 />

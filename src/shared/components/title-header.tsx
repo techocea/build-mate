@@ -7,7 +7,7 @@ type Props = {
     subtitle: string;
 };
 
-export function AuthHeader({ title, subtitle }: Props) {
+export function TitleHeader({ title, subtitle }: Props) {
     return (
         <View style={{ marginBottom: spacing.xl }}>
             <Text style={[typography.h1, { color: colors.textPrimary }]}>
